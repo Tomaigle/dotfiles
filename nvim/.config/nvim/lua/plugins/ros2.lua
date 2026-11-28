@@ -16,9 +16,10 @@ local function current_pkg()
   return pkg_dir and vim.fs.basename(pkg_dir) or nil
 end
 
-local merge = " && jq -s 'add' build/*/compile_commands.json > compile_commands.json"
+local merge_cmd =
+  ' && sh -c \'set -- build/*/compile_commands.json; [ -e "$1" ] && jq -s "add" "$@" > compile_commands.json || true\''
 
-local function run_colcon(name, cmd, restart_lsp)
+local function run_colcon(name, cmd)
   local overseer = require("overseer")
   local task = overseer.new_task({
     name = name,
@@ -26,15 +27,6 @@ local function run_colcon(name, cmd, restart_lsp)
     cwd = ws_root(),
     components = { "default" },
   })
-  if restart_lsp then
-    task:subscribe("on_complete", function(_, status)
-      if status == "SUCCESS" then
-        vim.schedule(function()
-          vim.cmd("LspRestart")
-        end)
-      end
-    end)
-  end
   task:start()
   overseer.open({ enter = false, direction = "bottom" })
 end
@@ -51,60 +43,121 @@ return {
       picker = "snacks",
       autocmds = true,
       treesitter = true,
+      tuner = true,
+      tuner_match_mode = "smart",
     },
     keys = {
       {
-        "<leader>Rn",
-        function()
-          require("nvim-ros2").pickers.nodes()
-        end,
-        desc = "ROS2: Nodes",
-      },
-      {
-        "<leader>Ro",
-        function()
-          require("nvim-ros2").pickers.topics_info()
-        end,
-        desc = "ROS2: Topics (Info)",
-      },
-      {
-        "<leader>Re",
-        function()
-          require("nvim-ros2").pickers.topics_echo()
-        end,
-        desc = "ROS2: Topics (Echo)",
-      },
-      {
-        "<leader>Rs",
-        function()
-          require("nvim-ros2").pickers.services()
-        end,
-        desc = "ROS2: Services",
-      },
-      {
-        "<leader>Ra",
-        function()
-          require("nvim-ros2").pickers.actions()
-        end,
-        desc = "ROS2: Actions",
-      },
-      {
-        "<leader>Ri",
+        "<leader>Rli",
         function()
           require("nvim-ros2").pickers.interfaces()
         end,
-        desc = "ROS2: Interfaces",
+        desc = "[ROS 2]: List interfaces",
       },
       {
-        "<leader>Rr",
-        "<cmd>RosRpc send<cr>",
-        desc = "ROS2: Send RPC/Action",
+        "<leader>Rln",
+        function()
+          require("nvim-ros2").pickers.nodes()
+        end,
+        desc = "[ROS 2]: List nodes",
       },
       {
-        "<leader>Rx",
-        "<cmd>RosRpc stop<cr>",
-        desc = "ROS2: Stop RPC/Action",
+        "<leader>Rla",
+        function()
+          require("nvim-ros2").pickers.actions()
+        end,
+        desc = "[ROS 2]: List actions",
       },
+      {
+        "<leader>Rlt",
+        function()
+          require("nvim-ros2").pickers.topics_info()
+        end,
+        desc = "[ROS 2]: List topics with info",
+      },
+      {
+        "<leader>Rle",
+        function()
+          require("nvim-ros2").pickers.topics_echo()
+        end,
+        desc = "[ROS 2]: List topics with echo",
+      },
+      {
+        "<leader>Rls",
+        function()
+          require("nvim-ros2").pickers.services()
+        end,
+        desc = "[ROS 2]: List services",
+      },
+
+      {
+        "<leader>fp",
+        function()
+          require("nvim-ros2").pickers.packages()
+        end,
+        desc = "[F]ind ROS2 [P]ackage",
+      },
+      {
+        "<leader>pf",
+        function()
+          require("nvim-ros2").pickers.find_files_package()
+        end,
+        desc = "Find in Package",
+      },
+      {
+        "<leader>pg",
+        function()
+          require("nvim-ros2").pickers.grep_package()
+        end,
+        desc = "Grep in Package",
+      },
+      {
+        "<leader>pc",
+        function()
+          require("nvim-ros2").pickers.edit_cmake()
+        end,
+        desc = "Edit CMakeLists.txt",
+      },
+      {
+        "<leader>pp",
+        function()
+          require("nvim-ros2").pickers.edit_package_xml()
+        end,
+        desc = "Edit package.xml",
+      },
+      {
+        "<leader>pm",
+        function()
+          require("nvim-ros2").pickers.sniper("msg")
+        end,
+        desc = "Sniper: msg/",
+      },
+      {
+        "<leader>ps",
+        function()
+          require("nvim-ros2").pickers.sniper("srv")
+        end,
+        desc = "Sniper: srv/",
+      },
+      {
+        "<leader>pa",
+        function()
+          require("nvim-ros2").pickers.sniper("action")
+        end,
+        desc = "Sniper: action/",
+      },
+      {
+        "<leader>pi",
+        function()
+          require("nvim-ros2").pickers.sniper("include")
+        end,
+        desc = "Sniper: include/",
+      },
+
+      { "<leader>tut", "<cmd>RosTune<cr>", desc = "Tuner: Start" },
+      { "<leader>tua", "<cmd>RosTune attach<cr>", desc = "Tuner: Attach Node" },
+      { "<leader>tur", "<cmd>RosTune resync<cr>", desc = "Tuner: Resync" },
+      { "<leader>tup", "<cmd>RosTune resync --pull<cr>", desc = "Tuner: Pull Missing Params" },
     },
   },
   {
@@ -115,7 +168,7 @@ return {
         function()
           run_colcon(
             "Colcon Build (All)",
-            "colcon build --symlink-install --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" .. merge,
+            "colcon build --symlink-install --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" .. merge_cmd,
             true
           )
         end,
@@ -133,7 +186,7 @@ return {
             "colcon build --symlink-install --packages-up-to "
               .. vim.fn.shellescape(pkg)
               .. " --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
-              .. merge,
+              .. merge_cmd,
             true
           )
         end,
@@ -157,6 +210,11 @@ return {
   },
   {
     "folke/which-key.nvim",
-    opts = { spec = { { "<leader>R", group = "ROS2" } } },
+    opts = {
+      spec = {
+        { "<leader>R", group = "ROS2" },
+        { "<leader>tu", group = "ROS Tuner" },
+      },
+    },
   },
 }

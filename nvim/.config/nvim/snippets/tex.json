@@ -1,0 +1,61 @@
+{
+  "Modern Word-Style Document": {
+    "prefix": "doc",
+    "body": [
+      "%!TEX program = lualatex",
+      "\\documentclass[11pt,a4paper]{scrartcl}",
+      "\\usepackage{fontspec}",
+      "\\setmainfont{${1:Inter}}",
+      "\\usepackage[margin=2.5cm]{geometry}",
+      "\\usepackage{parskip}",
+      "\\usepackage{microtype}",
+      "\\usepackage[hidelinks]{hyperref}",
+      "",
+      "\\title{${2:Document Title}}",
+      "\\author{${3:Your Name}}",
+      "\\date{\\today}",
+      "",
+      "\\begin{document}",
+      "\\maketitle",
+      "",
+      "$0",
+      "",
+      "\\end{document}"
+    ],
+    "description": "Clean modern document (replaces Word)"
+  },
+  "Formal Letter": {
+    "prefix": "letter",
+    "body": [
+      "%!TEX program = lualatex",
+      "\\documentclass[11pt,a4paper,fromalign=right,fromrule=afteraddress]{scrlttr2}",
+      "\\usepackage{fontspec}",
+      "\\setmainfont{${1:Inter}}",
+      "",
+      "\\setkomavar{fromname}{${2:Your Name}}",
+      "\\setkomavar{fromaddress}{${3:Street 1 \\\\ 00-000 City}}",
+      "\\setkomavar{subject}{${4:Subject Line}}",
+      "",
+      "\\begin{document}",
+      "\\begin{letter}{${5:Recipient Name \\\\ Company \\\\ Address}}",
+      "\\opening{${6:Dear Sir or Madam,}}",
+      "",
+      "$0",
+      "",
+      "\\closing{${7:Sincerely,}}",
+      "\\end{letter}",
+      "\\end{document}"
+    ],
+    "description": "Formal business letter (scrlttr2)"
+  },
+  "Unnumbered Section": {
+    "prefix": "sec",
+    "body": ["\\section*{${1:Heading}}", "$0"],
+    "description": "Clean section heading"
+  },
+  "Bullet List": {
+    "prefix": "ul",
+    "body": ["\\begin{itemize}", "  \\item $0", "\\end{itemize}"],
+    "description": "Itemized bullet list"
+  }
+}
