@@ -1,10 +1,20 @@
 return {
   "folke/snacks.nvim",
+  keys = {
+    {
+      "<leader>fP",
+      function()
+        Snacks.picker.projects()
+      end,
+      desc = "Projects",
+    },
+  },
   opts = {
     terminal = {
       shell = vim.fn.executable("fish") == 1 and "fish" or "bash",
     },
     picker = {
+      enabled = true,
       sources = {
         projects = {
           dev = { "~/Coding", "~/projects", "~/Studia" },

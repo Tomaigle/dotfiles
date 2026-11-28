@@ -40,7 +40,7 @@ return {
       "nvim-treesitter/nvim-treesitter",
     },
     opts = {
-      picker = "snacks",
+      picker = "telescope",
       autocmds = true,
       treesitter = true,
       tuner = true,
@@ -48,42 +48,42 @@ return {
     },
     keys = {
       {
-        "<leader>Rli",
+        "<leader>li",
         function()
           require("nvim-ros2").pickers.interfaces()
         end,
         desc = "[ROS 2]: List interfaces",
       },
       {
-        "<leader>Rln",
+        "<leader>ln",
         function()
           require("nvim-ros2").pickers.nodes()
         end,
         desc = "[ROS 2]: List nodes",
       },
       {
-        "<leader>Rla",
+        "<leader>la",
         function()
           require("nvim-ros2").pickers.actions()
         end,
         desc = "[ROS 2]: List actions",
       },
       {
-        "<leader>Rlt",
+        "<leader>lt",
         function()
           require("nvim-ros2").pickers.topics_info()
         end,
         desc = "[ROS 2]: List topics with info",
       },
       {
-        "<leader>Rle",
+        "<leader>le",
         function()
           require("nvim-ros2").pickers.topics_echo()
         end,
         desc = "[ROS 2]: List topics with echo",
       },
       {
-        "<leader>Rls",
+        "<leader>ls",
         function()
           require("nvim-ros2").pickers.services()
         end,
