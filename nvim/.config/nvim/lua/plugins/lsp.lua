@@ -1,59 +1,32 @@
 local wrap = vim.fn.expand("~/.local/bin/ros-lsp")
 local in_ros = vim.env.ROS_DISTRO ~= nil
-local use_wrap = (not in_ros) and (vim.fn.executable(wrap) == 1)
+local has_wrap = vim.fn.executable(wrap) == 1
 
-local function cmd(base)
-  if use_wrap then
-    return vim.list_extend({ wrap }, base)
+local function is_avr_project()
+  local cc_path = vim.fs.root(0, { "compile_commands.json" })
+  if not cc_path then
+    return false
   end
-  return base
+  local ok, lines = pcall(vim.fn.readfile, cc_path .. "/compile_commands.json", "", 30)
+  if not ok then
+    return false
+  end
+  return table.concat(lines, "\n"):match("avr%-gcc") ~= nil
 end
 
-return {
-  "neovim/nvim-lspconfig",
-  opts = {
-    servers = {
-      clangd = {
-        mason = false,
-        cmd = cmd({
-          "clangd",
-          "--background-index",
-          "--clang-tidy",
-          "--header-insertion=iwyu",
-          "--completion-style=detailed",
-          "--function-arg-placeholders",
-          "--fallback-style=llvm",
-        }),
-      },
-      basedpyright = {
-        mason = false,
-        cmd = cmd({ "basedpyright-langserver", "--stdio" }),
-        settings = {
-          basedpyright = {
-            analysis = {
-              typeCheckingMode = "standard",
-              diagnosticSeverityOverrides = {
-                reportUnknownMemberType = "none",
-                reportUnknownArgumentType = "none",
-                reportUnknownVariableType = "none",
-                reportAny = "none",
-                reportUnusedCallResult = "none",
-                reportPrivateImportUsage = "none",
-              },
-            },
-          },
-        },
-      },
-      html = {},
-      cssls = {},
-      emmet_language_server = {},
-      lemminx = {},
-      ["*"] = {
-        keys = {
-          { "<leader>cr", false },
-          { "<leader>rn", vim.lsp.buf.rename, desc = "Rename (LSP)", has = "rename" },
-        },
-      },
-    },
-  },
-}
+local function clangd_cmd()
+  local base = {
+    "clangd",
+    "--background-index",
+    "--clang-tidy",
+    "--header-insertion=iwyu",
+    "--completion-style=detailed",
+    "--function-arg-placeholders",
+    "--fallback-style=llvm",
+  }
+  if (not in_ros) and has_wrap and (not is_avr_project()) then
+    return vim.list_extend({ wrap }, base)
+  end
+  table.insert(base, "--query-driver=/usr/bin/avr-gcc")
+  return base
+end
