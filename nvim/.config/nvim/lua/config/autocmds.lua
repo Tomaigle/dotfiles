@@ -23,3 +23,11 @@ vim.api.nvim_create_autocmd("FileType", {
     end, { buffer = true, expr = true, desc = "Pair $" })
   end,
 })
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "tex", "plaintex" },
+  callback = function()
+    vim.opt_local.spell = true
+    vim.opt_local.spelllang = { "pl", "en" }
+  end,
+})
