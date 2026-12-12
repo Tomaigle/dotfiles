@@ -36,11 +36,10 @@ return {
     "ErickKramer/nvim-ros2",
     event = "VeryLazy",
     dependencies = {
-      "folke/snacks.nvim",
       "nvim-treesitter/nvim-treesitter",
     },
     opts = {
-      picker = "telescope",
+      picker = "snacks",
       autocmds = true,
       treesitter = true,
       tuner = true,
