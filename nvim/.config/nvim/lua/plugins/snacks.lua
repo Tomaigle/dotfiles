@@ -15,6 +15,7 @@ return {
     },
     picker = {
       enabled = true,
+      layout = { preset = "telescope" },
       sources = {
         projects = {
           dev = { "~/Coding", "~/projects", "~/Studia" },
