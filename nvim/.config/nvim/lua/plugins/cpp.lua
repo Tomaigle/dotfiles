@@ -6,7 +6,7 @@ return {
   keys = {
     { "<leader>cg", "<cmd>CMakeGenerate<cr>", desc = "CMake: Generate (Ninja)", ft = cpp_ft },
     { "<leader>cb", "<cmd>CMakeBuild<cr>", desc = "CMake: Build Target", ft = cpp_ft },
-    { "<leader>cr", "<cmd>CMakeRun<cr>", desc = "CMake: Run Executable", ft = cpp_ft },
+    { "<leader>cR", "<cmd>CMakeRun<cr>", desc = "CMake: Run Executable", ft = cpp_ft },
     { "<leader>cd", "<cmd>CMakeDebug<cr>", desc = "CMake: Debug Target", ft = cpp_ft },
     { "<leader>cv", "<cmd>CMakeSelectBuildTarget<cr>", desc = "CMake: Select Target", ft = cpp_ft },
     { "<leader>ct", "<cmd>CMakeSelectBuildType<cr>", desc = "CMake: Select Build Type", ft = cpp_ft },
