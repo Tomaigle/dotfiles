@@ -1,6 +1,7 @@
 return {
   "anurag3301/nvim-platformio.lua",
   lazy = false,
+  cond = vim.fn.executable("pio") == 1,
   dependencies = {
     "akinsho/toggleterm.nvim",
     "nvim-lua/plenary.nvim",
