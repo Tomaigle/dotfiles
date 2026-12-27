@@ -6,6 +6,13 @@ return {
       cssls = {},
       emmet_language_server = {},
       lemminx = {},
+      basedpyright = {
+        settings = {
+          basedpyright = {
+            analysis = { typeCheckingMode = "standard" },
+          },
+        },
+      },
     },
   },
 }
